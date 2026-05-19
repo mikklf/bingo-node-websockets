@@ -28,12 +28,11 @@ function updateBoard(data) {
     }
 
     // Update History
-    if(calledNumbers.length > 1) {
-        var history = calledNumbers.reverse().slice(0).slice(0,5).join(' ⮕ ')
-        document.getElementById("history").innerText = history
-    } else {
-        document.getElementById("history").innerText = '.. ⮕ ..'
-    }
+    const historyEl = document.getElementById("history");
+    const recent = [...calledNumbers].reverse().slice(0, 8);
+    historyEl.innerHTML = recent
+        .map(n => `<div class="h-bubble">${n}</div>`)
+        .join('');
 
     document.getElementById("message").innerText = data.message
 }
@@ -41,6 +40,24 @@ function updateBoard(data) {
 function updateAdminBoard(data) {
     var numbers = data.numbers
     var calledNumbers = data.calledNumbers
+
+    // Reset Board
+    $('.taken').removeClass('taken');
+    $('.last').removeClass('last');
+
+    // Update Board
+    for (let i = 0; i < calledNumbers.length; i++) {
+        const element = calledNumbers[i];
+        var num = document.getElementById("num-" + element)
+        if(num) num.classList.add("taken");
+    } 
+
+    // Highlight last number
+    if(calledNumbers.length != 0) {
+    const lastnum = calledNumbers[calledNumbers.length-1]
+    var lastnumelm = document.getElementById("num-" + lastnum)
+    if(lastnumelm) lastnumelm.classList.add("last");
+    }
 
     // Update Ticker
     if(calledNumbers.length == 0) {

@@ -1,105 +1,307 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-    <title>Bingo - Kontrolpanel</title>
-    <style>
-        body {
-            font-family: 'Helvetica', cursive;
-            background: #131418;
+    <title>Bingo – Kontrolpanel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 
-            text-align: center;
+    <style>
+        :root {
+            --bg:        #0b0c10;
+            --surface:   #13151b;
+            --surface2:  #1c1f29;
+            --border:    #252938;
+            --accent:    #f5c842;
+            --accent2:   #e8453c;
+            --called:    #f5c842;
+            --text:      #e8eaf0;
+            --muted:     #5a6070;
+            --radius:    12px;
+            --mono:      'DM Mono', monospace;
+            --sans:      'DM Sans', sans-serif;
+            --display:   'Bebas Neue', sans-serif;
         }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px 16px 48px;
+        }
+
+        /* ── Grid layout ── */
+        .layout {
+            max-width: 520px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ── Header ── */
+        header {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        header h1 {
+            font-family: var(--display);
+            font-size: 2.8rem;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+            line-height: 1;
+        }
+        header span {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* ── Stats row ── */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 20px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 2px;
+            background: var(--accent);
+        }
+        .stat-card.secondary::before { background: var(--muted); }
+        .stat-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-family: var(--mono);
+            margin-bottom: 6px;
+        }
+        .stat-value {
+            font-family: var(--display);
+            font-size: 3rem;
+            line-height: 1;
+            color: var(--text);
+            letter-spacing: 0.04em;
+        }
+        .stat-card.secondary .stat-value { color: var(--muted); }
+
+        /* ── Buttons ── */
+        .btn {
+            display: block;
+            width: 100%;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-family: var(--display);
+            letter-spacing: 0.1em;
+            transition: transform 80ms ease, filter 80ms ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn:active { transform: scale(0.97); }
+
+        .btn-next {
+            background: var(--accent);
+            color: #0b0c10;
+            font-size: 1.9rem;
+            padding: 14px 20px;
+        }
+        .btn-next:hover { filter: brightness(1.08); }
+
+        .btn-reset {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 1rem;
+            padding: 14px 20px;
+            letter-spacing: 0.12em;
+        }
+        .btn-reset:hover { border-color: var(--accent2); color: var(--accent2); }
+
+        /* ── Minimap ── */
+        .minimap-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+        .minimap-title {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+        #minimap {
+            border-collapse: separate;
+            border-spacing: 3px;
+            width: 100%;
+        }
+        #minimap th {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            font-weight: 500;
+            width: 28px;
+            height: 28px;
+            text-align: center;
+            border-radius: 5px;
+            background: var(--surface2);
+            color: var(--muted);
+            transition: background 0.25s, color 0.25s;
+            cursor: default;
+            user-select: none;
+        }
+        #minimap th.taken {
+            background: var(--accent);
+            color: #0b0c10;
+        }
+        #minimap th.last {
+            background: var(--accent2);
+            color: #fff;
+            box-shadow: 0 0 8px rgba(232,69,60,0.5);
+        }
+
+        /* ── Message box ── */
+        .msg-row {
+            display: flex;
+            gap: 8px;
+        }
+        .msg-input {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .msg-input::placeholder { color: var(--muted); }
+        .msg-input:focus { border-color: var(--accent); }
+        .btn-send {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--accent);
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: background 0.15s;
+            touch-action: manipulation;
+            white-space: nowrap;
+        }
+        .btn-send:hover { background: var(--border); }
+
+        /* ── Called / remaining lists ── */
+        .lists {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .list-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+        }
+        .list-title {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .list-body {
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            color: var(--text);
+            line-height: 1.7;
+            word-break: break-all;
+        }
+        #called_numbers_list { color: var(--accent); }
+        #numbers_left_list   { color: var(--muted); }
     </style>
 </head>
 
 <body>
-
-
-
-    <div class="container">
-        <div class="row">
-            <div class="col-6">
-                <p>
-                <div class="card text-white bg-dark ">
-                    <div class="card-body">
-                        <p>Nummer</p>
-                        <h1 id="ticker">00</h1>
-                    </div>
-                </div>
-                </p>
+    <div class="layout">
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Nummer</div>
+                <div class="stat-value" id="ticker">—</div>
             </div>
-            <div class="col-6">
-                <p>
-                <div class="card text-white bg-dark ">
-                    <div class="card-body">
-                        <h1 id="numbers_left">00</h1>
-                        <p>numre tilbage</p>
-                    </div>
-                </div>
-                </p>
+            <div class="stat-card secondary">
+                <div class="stat-label">Tilbage</div>
+                <div class="stat-value" id="numbers_left">90</div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-md-12">
-                <p>
-                <div class="card text-white bg-dark ">
-                    <div class="card-body">
-                        <button type="button" class="btn btn-primary btn-block btn-lg" id="nextnum_button"
-                            style="line-height: 6">Næste nummer</button>
-                    </div>
-                </div>
-                </p>
-                
-                <p>
-                <div class="card text-white bg-dark ">
-                    <div class="card-body">
-                        <button type="button" class="btn btn-danger btn-block btn-lg" id="reset_button">Nulstil
-                            spillet</button>
-                    </div>
-                </div>
-                </p>
+        <!-- Next number -->
+        <button class="btn btn-next" id="nextnum_button">Næste nummer</button>
 
-                <p>
-                <div class="card text-white bg-dark ">
-                    <div class="card-body">
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="messagebox">
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="button" id="newmsg_button">Send</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                </p>
-            </div>
+        <!-- Minimap -->
+        <div class="minimap-wrap">
+            <div class="minimap-title">Overblik 1–90</div>
+            <table id="minimap">
+                <tr><th id="num-1">1</th><th id="num-2">2</th><th id="num-3">3</th><th id="num-4">4</th><th id="num-5">5</th><th id="num-6">6</th><th id="num-7">7</th><th id="num-8">8</th><th id="num-9">9</th><th id="num-10">10</th></tr>
+                <tr><th id="num-11">11</th><th id="num-12">12</th><th id="num-13">13</th><th id="num-14">14</th><th id="num-15">15</th><th id="num-16">16</th><th id="num-17">17</th><th id="num-18">18</th><th id="num-19">19</th><th id="num-20">20</th></tr>
+                <tr><th id="num-21">21</th><th id="num-22">22</th><th id="num-23">23</th><th id="num-24">24</th><th id="num-25">25</th><th id="num-26">26</th><th id="num-27">27</th><th id="num-28">28</th><th id="num-29">29</th><th id="num-30">30</th></tr>
+                <tr><th id="num-31">31</th><th id="num-32">32</th><th id="num-33">33</th><th id="num-34">34</th><th id="num-35">35</th><th id="num-36">36</th><th id="num-37">37</th><th id="num-38">38</th><th id="num-39">39</th><th id="num-40">40</th></tr>
+                <tr><th id="num-41">41</th><th id="num-42">42</th><th id="num-43">43</th><th id="num-44">44</th><th id="num-45">45</th><th id="num-46">46</th><th id="num-47">47</th><th id="num-48">48</th><th id="num-49">49</th><th id="num-50">50</th></tr>
+                <tr><th id="num-51">51</th><th id="num-52">52</th><th id="num-53">53</th><th id="num-54">54</th><th id="num-55">55</th><th id="num-56">56</th><th id="num-57">57</th><th id="num-58">58</th><th id="num-59">59</th><th id="num-60">60</th></tr>
+                <tr><th id="num-61">61</th><th id="num-62">62</th><th id="num-63">63</th><th id="num-64">64</th><th id="num-65">65</th><th id="num-66">66</th><th id="num-67">67</th><th id="num-68">68</th><th id="num-69">69</th><th id="num-70">70</th></tr>
+                <tr><th id="num-71">71</th><th id="num-72">72</th><th id="num-73">73</th><th id="num-74">74</th><th id="num-75">75</th><th id="num-76">76</th><th id="num-77">77</th><th id="num-78">78</th><th id="num-79">79</th><th id="num-80">80</th></tr>
+                <tr><th id="num-81">81</th><th id="num-82">82</th><th id="num-83">83</th><th id="num-84">84</th><th id="num-85">85</th><th id="num-86">86</th><th id="num-87">87</th><th id="num-88">88</th><th id="num-89">89</th><th id="num-90">90</th></tr>
+            </table>
         </div>
 
-        <div class="row">
-            <div class="col-6">
-                <p>
-                <div class="card text-white bg-dark ">
-                    <div class="card-body">
-                        <p>Kaldte tal</p>
-                        <p id="called_numbers_list"></p>
-                    </div>
-                </div>
-                </p>
+        <!-- Message -->
+        <div class="msg-row">
+            <input type="text" class="msg-input" id="messagebox" placeholder="Send besked til skærmen…">
+            <button class="btn-send" id="newmsg_button">SEND</button>
+        </div>
+
+        <!-- Reset -->
+        <button class="btn btn-reset" id="reset_button">Nulstil spillet</button>
+
+        <!-- Lists -->
+        <div class="lists">
+            <div class="list-card">
+                <div class="list-title">Kaldte tal</div>
+                <div class="list-body" id="called_numbers_list">—</div>
             </div>
-            <div class="col-6">
-                <p>
-                <div class="card text-white bg-dark ">
-                    <div class="card-body">
-                        <p>Numre tilbage</p>
-                        <p id="numbers_left_list"></p>
-                    </div>
-                </div>
-                </p>
+            <div class="list-card">
+                <div class="list-title">Numre tilbage</div>
+                <div class="list-body" id="numbers_left_list">—</div>
             </div>
         </div>
     </div>
@@ -109,49 +311,30 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.3.0/socket.io.js"></script>
 
     <script>
-        var input = document.getElementById("messagebox");
-        input.addEventListener("keypress", function (event) {
-            if (event.key === "Enter") {
-                document.getElementById("newmsg_button").click();
-            }
+        // Enter key on message box
+        document.getElementById("messagebox").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") document.getElementById("newmsg_button").click();
         });
-
-
 
         $(function () {
             var socket = io.connect();
 
-            $("#nextnum_button").click(function (e) {
-                socket.emit('next number')
-            })
+            $("#nextnum_button").click(function () { socket.emit('next number'); });
 
-            $("#reset_button").click(function (e) {
-                if (window.confirm('Er du siker?')) {
-                    if (window.confirm('Helt sikker?')) {
-                        socket.emit('reset game')
-                    }
+            $("#reset_button").click(function () {
+                if (window.confirm('Er du sikker?')) {
+                    if (window.confirm('Helt sikker?')) { socket.emit('reset game'); }
                 }
-            })
+            });
 
-            $("#newmsg_button").click(function (e) {
-                socket.emit('new message', document.getElementById("messagebox").value)
-            })
+            $("#newmsg_button").click(function () {
+                socket.emit('new message', document.getElementById("messagebox").value);
+            });
 
-            socket.on('connected', function (data) {
-                updateAdminBoard(data)
-            })
-
-            socket.on('new number', function (data) {
-                updateAdminBoard(data)
-            })
-
-            socket.on('reset table', function (data) {
-                updateAdminBoard(data)
-            })
-
+            socket.on('connected',    function (data) { updateAdminBoard(data); });
+            socket.on('new number',   function (data) { updateAdminBoard(data); });
+            socket.on('reset table',  function (data) { updateAdminBoard(data); });
         });
     </script>
-
 </body>
-
 </html>

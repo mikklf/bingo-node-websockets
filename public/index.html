@@ -2,166 +2,251 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link href="https://fonts.googleapis.com/css?family=Staatliches&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
     <title>Bingo</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:       #0b0c10;
+            --surface:  #13151b;
+            --border:   #1e2130;
+            --accent:   #f5c842;
+            --red:      #e8453c;
+            --text:     #e8eaf0;
+            --muted:    #3a3f52;
+            --muted2:   #5a6070;
+            --display:  'Bebas Neue', sans-serif;
+            --mono:     'DM Mono', monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            width: 100%; height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: var(--mono);
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2vh 3vw;
+            gap: 1.5vh;
+        }
+
+        /* ── TOP: ticker + history ── */
+        .top {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2vw;
+            flex-shrink: 0;
+        }
+
+        .ticker-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1;
+        }
+        .ticker-label {
+            font-size: clamp(0.5rem, 1.2vw, 0.8rem);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted2);
+            margin-bottom: 0.2em;
+        }
+        #ticker {
+            font-family: var(--display);
+            font-size: clamp(4rem, 15vw, 12rem);
+            color: var(--accent);
+            line-height: 0.9;
+            /* flash animation on update */
+            transition: color 0.1s;
+        }
+        #ticker.flash {
+            animation: flash 0.6s ease-out;
+        }
+        @keyframes flash {
+            0%   { color: #fff; text-shadow: 0 0 40px #fff; }
+            100% { color: var(--accent); text-shadow: none; }
+        }
+
+        /* history trail */
+        .history-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5em;
+            overflow: hidden;
+        }
+        .history-label {
+            font-size: clamp(0.5rem, 1.2vw, 0.7rem);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted2);
+        }
+        #history {
+            display: flex;
+            flex-direction: row-reverse; /* newest on the right */
+            gap: clamp(4px, 0.6vw, 10px);
+            align-items: center;
+            flex-wrap: nowrap;
+            overflow: hidden;
+        }
+        .h-bubble {
+            font-family: var(--display);
+            font-size: clamp(0.9rem, 2.5vw, 2rem);
+            min-width: clamp(28px, 4vw, 56px);
+            height:    clamp(28px, 4vw, 56px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted2);
+            letter-spacing: 0.02em;
+            flex-shrink: 0;
+            transition: opacity 0.3s;
+        }
+        /* oldest bubbles fade out — row-reverse means :nth-child(1) is newest */
+        #history .h-bubble:nth-child(8) { opacity: 0.40; }
+        #history .h-bubble:nth-child(7) { opacity: 0.50; }
+        #history .h-bubble:nth-child(6) { opacity: 0.60; }
+        #history .h-bubble:nth-child(5) { opacity: 0.70; }
+        #history .h-bubble:nth-child(4) { opacity: 0.80; }
+        #history .h-bubble:nth-child(3) { opacity: 0.90; }
+        #history .h-bubble:nth-child(2) { opacity: 0.95; }
+        #history .h-bubble:nth-child(1) { opacity: 1; color: var(--text); border-color: var(--muted2); }
+
+        /* ── MESSAGE ── */
+        #message {
+            font-family: var(--display);
+            font-size: clamp(1rem, 3vw, 2.2rem);
+            letter-spacing: 0.08em;
+            color: var(--text);
+            text-align: center;
+            min-height: 1em;
+            flex-shrink: 0;
+            opacity: 0.85;
+        }
+
+        /* ── GRID ── */
+        .grid-wrap {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: clamp(2px, 0.5vw, 6px);
+            width: 100%;
+            height: 100%;
+            table-layout: fixed;
+        }
+
+        th {
+            font-family: var(--mono);
+            font-weight: 500;
+            font-size: clamp(0.55rem, 1.6vw, 1.1rem);
+            text-align: center;
+            vertical-align: middle;
+            background: var(--surface);
+            color: var(--muted);
+            border-radius: clamp(4px, 0.6vw, 8px);
+            border: 1px solid var(--border);
+            aspect-ratio: 1;
+            transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+            cursor: default;
+            user-select: none;
+        }
+
+        th.taken {
+            background: #1e2510;
+            color: var(--accent);
+            border-color: #2e3a10;
+        }
+
+        th.last {
+            background: var(--red);
+            color: #fff;
+            border-color: var(--red);
+            box-shadow: 0 0 clamp(6px, 1.5vw, 20px) rgba(232,69,60,0.6);
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0%   { transform: scale(0.7); }
+            60%  { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+    </style>
 </head>
 <body>
-    
-    <h1 class="ticker" id="ticker" style="margin: 0;">00</h1>
-    <h1 class="message" id="message" style="margin: 0;"></h1>
-    <h1 class="history" id="history" style="margin: 0;"></h1>
-    
-    <table>
-        
-        <tr>
-            <th id="num-1">1</th> 
-            <th id="num-2">2</th> 
-            <th id="num-3">3</th> 
-            <th id="num-4">4</th> 
-            <th id="num-5">5</th> 
-            <th id="num-6">6</th> 
-            <th id="num-7">7</th> 
-            <th id="num-8">8</th> 
-            <th id="num-9">9</th> 
-            <th id="num-10">10</th> 
-        </tr>
-        
-        <tr>
-            <th id="num-11">11</th> 
-            <th id="num-12">12</th> 
-            <th id="num-13">13</th> 
-            <th id="num-14">14</th> 
-            <th id="num-15">15</th> 
-            <th id="num-16">16</th> 
-            <th id="num-17">17</th> 
-            <th id="num-18">18</th> 
-            <th id="num-19">19</th> 
-            <th id="num-20">20</th> 
-        </tr>
-        
-        <tr>
-            <th id="num-21">21</th> 
-            <th id="num-22">22</th> 
-            <th id="num-23">23</th> 
-            <th id="num-24">24</th> 
-            <th id="num-25">25</th> 
-            <th id="num-26">26</th> 
-            <th id="num-27">27</th> 
-            <th id="num-28">28</th> 
-            <th id="num-29">29</th> 
-            <th id="num-30">30</th> 
-        </tr>
-        
-        <tr>
-            <th id="num-31">31</th> 
-            <th id="num-32">32</th> 
-            <th id="num-33">33</th> 
-            <th id="num-34">34</th> 
-            <th id="num-35">35</th> 
-            <th id="num-36">36</th> 
-            <th id="num-37">37</th> 
-            <th id="num-38">38</th> 
-            <th id="num-39">39</th> 
-            <th id="num-40">40</th> 
-        </tr>
-        
-        <tr>
-            <th id="num-41">41</th> 
-            <th id="num-42">42</th> 
-            <th id="num-43">43</th> 
-            <th id="num-44">44</th> 
-            <th id="num-45">45</th> 
-            <th id="num-46">46</th> 
-            <th id="num-47">47</th> 
-            <th id="num-48">48</th> 
-            <th id="num-49">49</th> 
-            <th id="num-50">50</th> 
-        </tr>
-        
-        <tr>
-            <th id="num-51">51</th> 
-            <th id="num-52">52</th> 
-            <th id="num-53">53</th> 
-            <th id="num-54">54</th> 
-            <th id="num-55">55</th> 
-            <th id="num-56">56</th> 
-            <th id="num-57">57</th> 
-            <th id="num-58">58</th> 
-            <th id="num-59">59</th> 
-            <th id="num-60">60</th> 
-        </tr>
-        
-        <tr>
-            <th id="num-61">61</th> 
-            <th id="num-62">62</th> 
-            <th id="num-63">63</th> 
-            <th id="num-64">64</th> 
-            <th id="num-65">65</th> 
-            <th id="num-66">66</th> 
-            <th id="num-67">67</th> 
-            <th id="num-68">68</th> 
-            <th id="num-69">69</th> 
-            <th id="num-70">70</th> 
-        </tr>
-        
-        
-        <tr>
-            <th id="num-71">71</th> 
-            <th id="num-72">72</th> 
-            <th id="num-73">73</th> 
-            <th id="num-74">74</th> 
-            <th id="num-75">75</th> 
-            <th id="num-76">76</th> 
-            <th id="num-77">77</th> 
-            <th id="num-78">78</th> 
-            <th id="num-79">79</th> 
-            <th id="num-80">80</th> 
-        </tr>
 
-        <tr>
-            <th id="num-81">81</th> 
-            <th id="num-82">82</th> 
-            <th id="num-83">83</th> 
-            <th id="num-84">84</th> 
-            <th id="num-85">85</th> 
-            <th id="num-86">86</th> 
-            <th id="num-87">87</th> 
-            <th id="num-88">88</th> 
-            <th id="num-89">89</th> 
-            <th id="num-90">90</th> 
-        </tr>
-        
-    </table>
-    
+    <div class="top">
+        <div class="ticker-wrap">
+            <div class="ticker-label">Nummer</div>
+            <div id="ticker">00</div>
+        </div>
+        <div class="history-wrap">
+            <div class="history-label">Sidst kaldt</div>
+            <div id="history">.. ⮕ ..</div>
+        </div>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="grid-wrap">
+        <table>
+            <tr><th id="num-1">1</th><th id="num-2">2</th><th id="num-3">3</th><th id="num-4">4</th><th id="num-5">5</th><th id="num-6">6</th><th id="num-7">7</th><th id="num-8">8</th><th id="num-9">9</th><th id="num-10">10</th></tr>
+            <tr><th id="num-11">11</th><th id="num-12">12</th><th id="num-13">13</th><th id="num-14">14</th><th id="num-15">15</th><th id="num-16">16</th><th id="num-17">17</th><th id="num-18">18</th><th id="num-19">19</th><th id="num-20">20</th></tr>
+            <tr><th id="num-21">21</th><th id="num-22">22</th><th id="num-23">23</th><th id="num-24">24</th><th id="num-25">25</th><th id="num-26">26</th><th id="num-27">27</th><th id="num-28">28</th><th id="num-29">29</th><th id="num-30">30</th></tr>
+            <tr><th id="num-31">31</th><th id="num-32">32</th><th id="num-33">33</th><th id="num-34">34</th><th id="num-35">35</th><th id="num-36">36</th><th id="num-37">37</th><th id="num-38">38</th><th id="num-39">39</th><th id="num-40">40</th></tr>
+            <tr><th id="num-41">41</th><th id="num-42">42</th><th id="num-43">43</th><th id="num-44">44</th><th id="num-45">45</th><th id="num-46">46</th><th id="num-47">47</th><th id="num-48">48</th><th id="num-49">49</th><th id="num-50">50</th></tr>
+            <tr><th id="num-51">51</th><th id="num-52">52</th><th id="num-53">53</th><th id="num-54">54</th><th id="num-55">55</th><th id="num-56">56</th><th id="num-57">57</th><th id="num-58">58</th><th id="num-59">59</th><th id="num-60">60</th></tr>
+            <tr><th id="num-61">61</th><th id="num-62">62</th><th id="num-63">63</th><th id="num-64">64</th><th id="num-65">65</th><th id="num-66">66</th><th id="num-67">67</th><th id="num-68">68</th><th id="num-69">69</th><th id="num-70">70</th></tr>
+            <tr><th id="num-71">71</th><th id="num-72">72</th><th id="num-73">73</th><th id="num-74">74</th><th id="num-75">75</th><th id="num-76">76</th><th id="num-77">77</th><th id="num-78">78</th><th id="num-79">79</th><th id="num-80">80</th></tr>
+            <tr><th id="num-81">81</th><th id="num-82">82</th><th id="num-83">83</th><th id="num-84">84</th><th id="num-85">85</th><th id="num-86">86</th><th id="num-87">87</th><th id="num-88">88</th><th id="num-89">89</th><th id="num-90">90</th></tr>
+        </table>
+    </div>
+
     <script src="js/scripts.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.3.0/socket.io.js"></script>
-    
-    <script>
-        $(function(){
-            var socket = io.connect();
-            
-            socket.on('connected', function(data){
-                updateBoard(data)
-            })
-            
-            socket.on('new number', function(data){
-                updateBoard(data)
-            })
 
-            socket.on('new message', function(data){
-                updateBoard(data)
-            })
-            
-            socket.on('reset table', function(data){
-                updateBoard(data)
-            })
+    <script>
+        // Flash the ticker on new number
+        const tickerEl = document.getElementById('ticker');
+        const _origUpdateBoard = typeof updateBoard === 'function' ? updateBoard : null;
+
+        $(function () {
+            var socket = io.connect();
+
+            socket.on('connected',   function (data) { updateBoard(data); });
+            socket.on('new number',  function (data) {
+                updateBoard(data);
+                tickerEl.classList.remove('flash');
+                void tickerEl.offsetWidth; // reflow to restart animation
+                tickerEl.classList.add('flash');
+            });
+            socket.on('new message', function (data) { updateBoard(data); });
+            socket.on('reset table', function (data) { updateBoard(data); });
         });
     </script>
-    
 </body>
 </html>
