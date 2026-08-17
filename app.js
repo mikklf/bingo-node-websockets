@@ -43,14 +43,16 @@ io.sockets.on('connection', function(socket){
         }       
     });
 
-    socket.on('new message', function(data){
-        game.setMessage(data)
-        io.sockets.emit('new message', game.getData())     
+    socket.on('set mode', function(data){
+        game.setMode(data)
+        io.sockets.emit('new mode', game.getData())
     });
 
     // Reset game
     socket.on('reset game', function(data){
+        const currentMode = game.getMode()
         game = new Bingo
+        game.setMode(currentMode)
         io.sockets.emit('reset table', game.getData())
     });
 });

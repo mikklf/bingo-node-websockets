@@ -34,7 +34,6 @@ function updateBoard(data) {
         .map(n => `<div class="h-bubble">${n}</div>`)
         .join('');
 
-    document.getElementById("message").innerText = data.message
 }
 
 function updateAdminBoard(data) {
@@ -77,6 +76,6 @@ function updateAdminBoard(data) {
     var numbers_left_list = numbers.sort((a, b) => a - b).join('\n')
     document.getElementById("numbers_left_list").innerText = numbers_left_list
 
-    document.getElementById("messagebox").value = data.message
+    document.getElementById("mode_select").value = data.mode
 
 }

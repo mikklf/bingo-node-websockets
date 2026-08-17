@@ -2,7 +2,7 @@ class Bingo {
     constructor() {
         this.numbers = this.createNumbers()
         this.calledNumbers = []
-        this.message = ""
+        this.mode = "En række"
     }
 
     createNumbers() {
@@ -44,16 +44,16 @@ class Bingo {
         return this.calledNumbers
     }
 
-    getMessage() {
-        return this.message
+    getMode() {
+        return this.mode
     }
 
-    setMessage(msg) {
-        this.message = msg
+    setMode(mode) {
+        this.mode = mode
     }
 
     getData() {
-        return {numbers: this.numbers, calledNumbers: this.calledNumbers, message: this.message}
+        return {numbers: this.numbers, calledNumbers: this.calledNumbers, mode: this.mode}
     }
 
 }

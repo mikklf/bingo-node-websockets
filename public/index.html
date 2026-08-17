@@ -129,18 +129,6 @@
         #history .h-bubble:nth-child(2) { opacity: 0.95; }
         #history .h-bubble:nth-child(1) { opacity: 1; color: var(--text); border-color: var(--muted2); }
 
-        /* ── MESSAGE ── */
-        #message {
-            font-family: var(--display);
-            font-size: clamp(1rem, 3vw, 2.2rem);
-            letter-spacing: 0.08em;
-            color: var(--text);
-            text-align: center;
-            min-height: 1em;
-            flex-shrink: 0;
-            opacity: 0.85;
-        }
-
         /* ── GRID ── */
         .grid-wrap {
             flex: 1;
@@ -162,13 +150,13 @@
         th {
             font-family: var(--mono);
             font-weight: 500;
-            font-size: clamp(0.55rem, 1.6vw, 1.1rem);
+            font-size: clamp(0.7rem, 2vw, 1.4rem);
             text-align: center;
             vertical-align: middle;
             background: var(--surface);
-            color: var(--muted);
+            color: #2a2d3a;
             border-radius: clamp(4px, 0.6vw, 8px);
-            border: 1px solid var(--border);
+            border: 1px solid #171923;
             aspect-ratio: 1;
             transition: background 0.3s, color 0.3s, box-shadow 0.3s;
             cursor: default;
@@ -194,6 +182,54 @@
             60%  { transform: scale(1.15); }
             100% { transform: scale(1); }
         }
+
+        /* ── PHONE LANDSCAPE ──
+           Screen is wide but short here. The ticker/history were sized off
+           vw, so a wide-but-short viewport blows them up and starves the
+           grid of vertical space. Cap everything against vh instead, and
+           tighten spacing so the grid gets the room it needs. */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding: 1vh 2vw;
+                gap: 0.8vh;
+            }
+
+            .ticker-label,
+            .history-label {
+                font-size: clamp(0.45rem, 1.6vh, 0.65rem);
+                margin-bottom: 0.1em;
+            }
+
+            #ticker {
+                font-size: clamp(2.2rem, 12vh, 5rem);
+            }
+
+            .h-bubble {
+                font-size: clamp(0.7rem, 3vh, 1.3rem);
+                min-width: clamp(20px, 5vh, 36px);
+                height:    clamp(20px, 5vh, 36px);
+            }
+
+            table {
+                border-spacing: clamp(1px, 0.4vh, 3px);
+            }
+
+            th {
+                font-size: clamp(0.65rem, 4vh, 1.1rem);
+                border-radius: clamp(3px, 0.4vh, 6px);
+            }
+        }
+
+        /* ── PHONE PORTRAIT ──
+           Width is the limiting dimension here (10 columns), and the base
+           clamp's floor was low enough that most phone widths just sat at
+           the minimum. Raise the floor and the vw scaling so numbers read
+           bigger without outgrowing the cells. */
+        @media (orientation: portrait) {
+            th {
+                font-size: clamp(1rem, 4.2vw, 1.8rem);
+            }
+        }
     </style>
 </head>
 <body>
@@ -208,8 +244,6 @@
             <div id="history">.. ⮕ ..</div>
         </div>
     </div>
-
-    <div id="message"></div>
 
     <div class="grid-wrap">
         <table>
@@ -244,7 +278,6 @@
                 void tickerEl.offsetWidth; // reflow to restart animation
                 tickerEl.classList.add('flash');
             });
-            socket.on('new message', function (data) { updateBoard(data); });
             socket.on('reset table', function (data) { updateBoard(data); });
         });
     </script>
